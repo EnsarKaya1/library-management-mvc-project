@@ -1,0 +1,28 @@
+# Build outputs
+[Bb]in/
+[Oo]bj/
+out/
+publish/
+
+# SQLite runtime database files
+*.db
+*.db-shm
+*.db-wal
+
+# Visual Studio / VS Code / Rider
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local secrets & environment files
+appsettings.*.local.json
+.env
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store

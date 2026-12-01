@@ -1,0 +1,33 @@
+@model LibraryManagement.ViewModels.BorrowingCreateViewModel
+@{
+    ViewData["Title"] = "New Borrowing";
+}
+
+<h2 class="mb-4">New Borrowing</h2>
+
+<div class="card p-4">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="BookId" class="form-label"></label>
+            <select asp-for="BookId" asp-items="Model.Books" class="form-select">
+                <option value="">-- Select Book --</option>
+            </select>
+            <span asp-validation-for="BookId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="BorrowerName" class="form-label"></label>
+            <input asp-for="BorrowerName" class="form-control" placeholder="Enter borrower name" />
+            <span asp-validation-for="BorrowerName" class="text-danger"></span>
+        </div>
+
+        <p class="text-muted small mb-4">
+            Borrow date will be set to today (@DateTime.Today.ToShortDateString()) and due date to 14 days later (@DateTime.Today.AddDays(14).ToShortDateString()).
+        </p>
+
+        <button type="submit" class="btn btn-primary">Borrow</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>

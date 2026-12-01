@@ -1,0 +1,86 @@
+@model LibraryManagement.Models.Book
+@{
+    ViewData["Title"] = Model.Title;
+    int activeBorrowings = Model.Borrowings.Count(br => br.ReturnDate == null);
+    int available = Model.TotalCopies - activeBorrowings;
+    string badgeClass = available > 0 ? "bg-success" : "bg-danger";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">@Model.Title</h2>
+    <div>
+        <a asp-controller="Borrowings" asp-action="Create" asp-route-bookId="@Model.Id" class="btn btn-primary">Borrow</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+
+<div class="card p-4 mb-4">
+    <div class="row mb-2">
+        <div class="col-md-6">
+            <strong>Author:</strong> @Model.Author?.FullName
+        </div>
+        <div class="col-md-6">
+            <strong>Year:</strong> @Model.PublicationYear
+        </div>
+    </div>
+    <div class="row mb-2">
+        <div class="col-md-6">
+            <strong>ISBN:</strong> @Model.ISBN
+        </div>
+        <div class="col-md-6">
+            <strong>Available:</strong>
+            <span class="badge @badgeClass">@available / @Model.TotalCopies</span>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <strong>Genres:</strong>
+            @foreach (var g in Model.Genres.OrderBy(g => g.Name))
+            {
+                <span class="badge bg-light text-dark border me-1">@g.Name</span>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card p-4">
+    <h5 class="mb-3">Borrowing History</h5>
+    @if (!Model.Borrowings.Any())
+    {
+        <p class="text-muted mb-0">No borrowing history for this book yet.</p>
+    }
+    else
+    {
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Borrower</th>
+                    <th>Borrowed</th>
+                    <th>Due</th>
+                    <th>Returned</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var br in Model.Borrowings.OrderByDescending(br => br.BorrowDate))
+                {
+                    <tr>
+                        <td>@br.BorrowerName</td>
+                        <td>@br.BorrowDate.ToShortDateString()</td>
+                        <td>@br.DueDate.ToShortDateString()</td>
+                        <td>
+                            @if (br.ReturnDate == null)
+                            {
+                                <span class="badge bg-warning text-dark">Not returned</span>
+                            }
+                            else
+                            {
+                                @br.ReturnDate.Value.ToShortDateString()
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

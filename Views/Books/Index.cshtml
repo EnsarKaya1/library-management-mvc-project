@@ -1,0 +1,113 @@
+@model LibraryManagement.ViewModels.BookListViewModel
+@{
+    ViewData["Title"] = "Books";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Books</h2>
+    <a asp-action="Create" class="btn btn-primary">+ New Book</a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="card p-3 mb-4">
+    <form asp-action="Index" method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label for="searchString" class="form-label">Title</label>
+            <input type="text" id="searchString" name="searchString" value="@Model.SearchString"
+                   class="form-control" placeholder="Search..." />
+        </div>
+
+        <div class="col-md-2">
+            <label for="genreId" class="form-label">Genre</label>
+            <select id="genreId" name="genreId" asp-items="Model.Genres" class="form-select">
+                <option value="">All</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label for="authorId" class="form-label">Author</label>
+            <select id="authorId" name="authorId" asp-items="Model.Authors" class="form-select">
+                <option value="">All</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label for="sortOrder" class="form-label">Sort</label>
+            <select id="sortOrder" name="sortOrder" class="form-select">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.SortOrder))">Title</option>
+                <option value="year_asc" selected="@(Model.SortOrder == "year_asc")">Year (Ascending)</option>
+                <option value="year_desc" selected="@(Model.SortOrder == "year_desc")">Year (Descending)</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex align-items-center justify-content-between gap-2">
+            <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="onlyAvailable" name="onlyAvailable"
+                       value="true" @(Model.OnlyAvailable ? "checked" : "") />
+                <label class="form-check-label" for="onlyAvailable">Available</label>
+            </div>
+            <div class="d-flex gap-1">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="card p-3">
+    @if (!Model.Books.Any())
+    {
+        <p class="text-muted mb-0">No books match the selected criteria.</p>
+    }
+    else
+    {
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Genres</th>
+                    <th>Year</th>
+                    <th>Available</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model.Books)
+                {
+                    int activeBorrowings = b.Borrowings.Count(br => br.ReturnDate == null);
+                    int available = b.TotalCopies - activeBorrowings;
+                    string badgeClass = available > 0 ? "bg-success" : "bg-danger";
+
+                    <tr>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@b.Id">@b.Title</a>
+                        </td>
+                        <td>@b.Author?.FullName</td>
+                        <td>
+                            @foreach (var g in b.Genres.OrderBy(g => g.Name))
+                            {
+                                <span class="badge bg-light text-dark border me-1">@g.Name</span>
+                            }
+                        </td>
+                        <td>@b.PublicationYear</td>
+                        <td>
+                            <span class="badge @badgeClass">@available / @b.TotalCopies</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@b.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@b.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Are you sure you want to delete this book?')">
+                                <button class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

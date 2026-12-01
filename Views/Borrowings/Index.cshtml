@@ -1,0 +1,95 @@
+@model LibraryManagement.ViewModels.BorrowingListViewModel
+@{
+    ViewData["Title"] = "Borrowings";
+    var today = DateTime.Today;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Borrowings</h2>
+    <a asp-action="Create" class="btn btn-primary">+ New Borrowing</a>
+</div>
+
+<div class="card p-3 mb-4">
+    <form asp-action="Index" method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="borrower" class="form-label">Borrower</label>
+            <input type="text" id="borrower" name="borrower" value="@Model.Borrower"
+                   class="form-control" placeholder="Search borrower..." />
+        </div>
+
+        <div class="col-md-4">
+            <label for="status" class="form-label">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.Status))">All</option>
+                <option value="Active" selected="@(Model.Status == "Active")">Active</option>
+                <option value="Overdue" selected="@(Model.Status == "Overdue")">Overdue</option>
+                <option value="Returned" selected="@(Model.Status == "Returned")">Returned</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div class="card p-3">
+    @if (!Model.Borrowings.Any())
+    {
+        <p class="text-muted mb-0">No borrowings match the selected criteria.</p>
+    }
+    else
+    {
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Borrower</th>
+                    <th>Borrowed</th>
+                    <th>Due</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var br in Model.Borrowings)
+                {
+                    bool isReturned = br.ReturnDate != null;
+                    bool isOverdue = !isReturned && br.DueDate < today;
+
+                    string statusText = isReturned
+                        ? "Returned"
+                        : (isOverdue ? "Overdue" : "Active");
+
+                    string badgeClass = isReturned
+                        ? "bg-secondary"
+                        : (isOverdue ? "bg-danger" : "bg-primary");
+
+                    <tr>
+                        <td>
+                            <a asp-controller="Books" asp-action="Details" asp-route-id="@br.BookId">
+                                @br.Book?.Title
+                            </a>
+                        </td>
+                        <td>@br.BorrowerName</td>
+                        <td>@br.BorrowDate.ToShortDateString()</td>
+                        <td>@br.DueDate.ToShortDateString()</td>
+                        <td>
+                            <span class="badge @badgeClass">@statusText</span>
+                        </td>
+                        <td class="text-end">
+                            @if (!isReturned)
+                            {
+                                <form asp-action="Return" asp-route-id="@br.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Mark this book as returned?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Return</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
